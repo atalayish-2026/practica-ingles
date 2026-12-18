@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atalayish — The Missing Archive (Practice at home)</title>
+  <style>
+    :root {
+      --bg: #faf8f2;
+      --card: #ffffff;
+      --sage: #d8eadc;
+      --sage-dark: #4f7758;
+      --lavender: #e5e0f5;
+      --lavender-dark: #5f538c;
+      --cream: #f4efe1;
+      --text: #2a2f2b;
+      --muted: #5c665e;
+      --border: #dce2d8;
+      --danger: #b44a4a;
+      --success: #2f7a46;
+      --shadow: 0 8px 24px rgba(42, 47, 43, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--sage-dark);
+    }
+    .brand span {
+      background: var(--lavender);
+      color: var(--lavender-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .pill {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .timer {
+      background: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    .timer.low { background: #fae8e8; color: var(--danger); }
+
+    .container {
+      max-width: 980px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+    }
+
+    .progress-wrap {
+      background: var(--border);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sage-dark), var(--lavender-dark));
+      transition: width 0.35s ease;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 9px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--sage);
+      color: var(--sage-dark);
+      border-color: var(--sage-dark);
+    }
+    .tab-btn.done {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .hidden { display: none; }
+
+    .criterion-badge {
+      display: inline-block;
+      background: var(--lavender);
+      color: var(--lavender-dark);
+      border: 1px solid #d1c9ea;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      color: var(--text);
+    }
+    h1 { font-size: 1.65rem; margin-bottom: 8px; }
+    h2 { font-size: 1.35rem; margin-bottom: 10px; }
+    h3 { font-size: 1.05rem; margin-bottom: 8px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .post-box {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+    }
+    .post-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: var(--sage-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .email-box {
+      background: #f9fbff;
+      border: 1px solid #cfd9eb;
+      border-left: 5px solid var(--lavender-dark);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+    .email-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-bottom: 1px solid #e2e8f2;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .app-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfcf9;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .app-card:hover { border-color: var(--sage-dark); }
+    .app-card.selected {
+      border-color: var(--lavender-dark);
+      background: #f5f2fc;
+    }
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .app-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pros-cons { font-size: 0.86rem; margin: 0; padding-left: 18px; }
+    .pros-cons li { margin-bottom: 4px; }
+
+    .item-row {
+      background: #fcfcf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    label.inline {
+      display: inline-block;
+      margin: 4px 0;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      margin-top: 6px;
+    }
+    textarea { min-height: 125px; resize: vertical; }
+    .short-textarea { min-height: 85px; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--sage-dark);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--lavender);
+      color: var(--lavender-dark);
+    }
+
+    .hint-box {
+      background: var(--lavender);
+      border-left: 4px solid var(--lavender-dark);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .feedback.ok { background: var(--sage); color: var(--success); }
+    .feedback.err { background: #fae8e8; color: var(--danger); }
+
+    .checklist label {
+      display: block;
+      margin: 6px 0;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+    pre.report {
+      background: #f6f7f5;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .small { font-size: 0.85rem; color: var(--muted); }
+
+    .app-card:focus-visible, button:focus-visible {
+      outline: 3px solid var(--lavender-dark);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 8px 12px; gap: 6px; }
+      .brand { font-size: 0.9rem; }
+      .brand span { display: none; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+      .tab-btn { flex: 0 0 auto; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="exitWarning" class="hidden" role="alertdialog" style="position:fixed; inset:0; z-index:50; background:rgba(42,47,43,0.85); padding:18px; overflow:auto;">
+    <div class="card" style="max-width:420px; margin:20vh auto 0;">
+      <h2>You left the mission</h2>
+      <p id="exitMsg"></p>
+      <button class="btn btn-primary" onclick="document.getElementById('exitWarning').classList.add('hidden')">I understand</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      Atalayish — The Missing Archive
+      <span>1.º Bachillerato · Practice</span>
+    </div>
+    <div class="hud">
+      <div class="pill" id="codeHud">Code: _ - _ - _ - _ - _</div>
+      <div class="pill timer" id="timerHud" title="Time spent">00:00</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="progress-wrap" aria-label="Progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" onclick="showTab('intro')">Intro</button>
+      <button class="tab-btn" id="tab-r1" onclick="showTab('r1')">Room 1 · Fact-check</button>
+      <button class="tab-btn" id="tab-r2" onclick="showTab('r2')">Room 2 · Tech support</button>
+      <button class="tab-btn" id="tab-r3" onclick="showTab('r3')">Room 3 · Mediation</button>
+      <button class="tab-btn" id="tab-r4" onclick="showTab('r4')">Room 4 · Digital detox</button>
+      <button class="tab-btn" id="tab-r5" onclick="showTab('r5')">Room 5 · Social advisor</button>
+      <button class="tab-btn" id="tab-final" onclick="showTab('final')">Unlock &amp; Classroom</button>
+    </nav>
+
+    <!-- INTRO -->
+    <section id="intro" class="card">
+      <h1>Mission brief: The Missing Archive</h1>
+      <p>
+        You are a junior digital analyst at the <strong>International Media Archive</strong>. A system lock has frozen this year's report on entertainment, technology and well-being. This is <strong>practice at home</strong>: there is no time limit and it does not count for your mark. Unlock <strong>5 rooms</strong> to learn what you can improve.
+      </p>
+      <p>
+        Each room unlocks <strong>one digit</strong> of the final 5-digit code. When you finish, click <strong>Submit to teacher</strong> to send your mission log.
+      </p>
+      <div class="grid-2">
+        <div class="post-box">
+          <h4>What is assessed?</h4>
+          <p class="small" style="margin:0;">
+            <strong>CE1 (1.1 &amp; 1.2):</strong> Reading critically &amp; distinguishing fact from fake.<br/>
+            <strong>CE3 (3.1):</strong> Respectful, grammatically accurate digital replies.<br/>
+            <strong>CE4 (4.1):</strong> Written mediation (explaining jargon &amp; recommending an app).<br/>
+            <strong>CE2 (2.2 &amp; 2.3):</strong> Writing &amp; self-editing advice on digital disconnection (~80 words).
+          </p>
+        </div>
+        <div class="post-box">
+          <h4>Tips before you start</h4>
+          <p class="small" style="margin:0;">
+            • Work individually at your own pace.<br/>
+            • Read carefully — options are designed to look similar!<br/>
+            • Use <strong>Need a hint?</strong> only if you really need it.<br/>
+            • Do <strong>not</strong> enter personal data inside this page.<br/>
+            • You can use a dictionary or your notebook. Try first, then check.
+          </p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startMission()">Start mission &amp; enter Room 1</button>
+        <button class="btn btn-secondary" onclick="resetMission()">Start again</button>
+      </div>
+    </section>
+
+    <!-- ROOM 1 -->
+    <section id="r1" class="card hidden">
+      <div class="criterion-badge">Evaluated: CE1 · Criteria 1.1 &amp; 1.2 — Identify relevant information, distinguish fact from fake &amp; deduce vocabulary in context</div>
+      <h2>Room 1 · Fact-check desk</h2>
+      <p class="small">Read both online posts carefully. Both sound serious, so look closely at the evidence and language used. Paragraphs are not numbered.</p>
+
+      <div class="grid-2">
+        <div class="post-box">
+          <h4>Post A · Technology &amp; Health Journal</h4>
+          <p style="margin:0;">
+            Researchers recently carried out a small survey among 180 teenagers to find out how evening screen habits affect sleep. Those who stopped checking notifications an hour before bed felt less exhausted the following morning. Although the study cannot prove that smartphones are the only cause of poor sleep, the results suggest that replacing endless scrolling with an audiobook or a print edition can help.
+          </p>
+        </div>
+        <div class="post-box">
+          <h4>Post B · Digital Lifestyle Report</h4>
+          <p style="margin:0;">
+            A widely shared online report claims that smartphones permanently damage concentration after only one week of use. According to the article, teenagers who binge-watch a series before midnight will definitely see their exam marks drop the next morning. As a result, the author concludes that all secondary schools should completely ban digital devices from the classroom.
+          </p>
+        </div>
+      </div>
+
+      <h3>Part A · Fact or fake?</h3>
+      <div class="item-row">
+        1. The survey in Post A involved 180 teenagers.
+        <select id="r1q1">
+          <option value="">-- Choose an option --</option>
+          <option value="fact">Fact</option>
+          <option value="fake">Fake / Unreliable</option>
+        </select>
+      </div>
+      <div class="item-row">
+        2. Late-night series marathons guarantee lower exam marks the next morning.
+        <select id="r1q2">
+          <option value="">-- Choose an option --</option>
+          <option value="fact">Fact</option>
+          <option value="fake">Fake / Unreliable</option>
+        </select>
+      </div>
+      <div class="item-row">
+        3. Replacing evening scrolling with an audiobook or print edition may help improve rest.
+        <select id="r1q3">
+          <option value="">-- Choose an option --</option>
+          <option value="fact">Fact</option>
+          <option value="fake">Fake / Unreliable</option>
+        </select>
+      </div>
+      <div class="item-row">
+        4. Smartphones permanently damage concentration after just seven days of use.
+        <select id="r1q4">
+          <option value="">-- Choose an option --</option>
+          <option value="fact">Fact</option>
+          <option value="fake">Fake / Unreliable</option>
+        </select>
+      </div>
+
+      <h3>Part B · Vocabulary in context</h3>
+      <div class="item-row">
+        5. Find <strong>ONE word (adjective)</strong> meaning <em>very tired</em>:
+        <input type="text" id="r1v1" placeholder="Type the adjective here..." />
+      </div>
+      <div class="item-row">
+        6. Find <strong>ONE word (verb)</strong> meaning <em>to show that something is true using evidence</em>:
+        <input type="text" id="r1v2" placeholder="Type the verb here..." />
+      </div>
+      <div class="item-row">
+        7. Find <strong>ONE expression (verb)</strong> meaning <em>to watch several episodes one after another</em>:
+        <input type="text" id="r1v3" placeholder="Type the expression here..." />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkRoom1()">Check Room 1 &amp; unlock digit</button>
+        <button class="btn btn-secondary" onclick="toggleHint('hint1')">Need a hint?</button>
+      </div>
+      <div id="hint1" class="hint-box hidden">
+        <strong>DUA Hint:</strong> Reliable sources use cautious language (<em>suggest, cannot prove, can help</em>) and mention sample sizes. Unreliable claims exaggerate with words like <em>permanently</em> or <em>definitely</em> without citing any study.
+      </div>
+      <div id="fb1"></div>
+    </section>
+
+    <!-- ROOM 2 -->
+    <section id="r2" class="card hidden">
+      <div class="criterion-badge">Evaluated: CE3 · Criterion 3.1 — Respond politely and accurately in digital interactions (netiquette &amp; grammar U1–U3)</div>
+      <h2>Room 2 · Tech support simulator</h2>
+      <p class="small">Choose the only reply that is <strong>polite, grammatically accurate and logical</strong> for the situation. Think about what each verb form and modal really means.</p>
+
+      <div class="item-row">
+        <p><strong>Message 1 (Alex):</strong> <em>"I dropped my laptop yesterday and the screen broke. I'm terrified my project is lost! What should I do?"</em></p>
+        <label class="inline"><input type="radio" name="r2q1" value="A" /> A) I'm really sorry to hear that! Try not to panic—by tomorrow morning the technician will be checking the hard drive, so you might recover it.</label><br/>
+        <label class="inline"><input type="radio" name="r2q1" value="B" /> B) I'm really sorry to hear that! Try not to panic—by tomorrow morning the technician will have checked the hard drive, so you might still recover everything.</label><br/>
+        <label class="inline"><input type="radio" name="r2q1" value="C" /> C) I'm really sorry to hear that! You shouldn't have dropped it, and I hope you used to save copies in the cloud before.</label>
+      </div>
+
+      <div class="item-row">
+        <p><strong>Message 2 (Maya):</strong> <em>"I used to sleep eight hours, but these days I'm always scrolling until 2 a.m. I feel exhausted in class."</em></p>
+        <label class="inline"><input type="radio" name="r2q2" value="A" /> A) That sounds exhausting. You should probably mute notifications after ten; although it's hard at first, you'll soon get used to it.</label><br/>
+        <label class="inline"><input type="radio" name="r2q2" value="B" /> B) That sounds exhausting. You should probably mute notifications after ten; despite it's hard at first, you'll soon get used to it.</label><br/>
+        <label class="inline"><input type="radio" name="r2q2" value="C" /> C) That sounds exhausting. Maybe you must mute notifications after ten, although it's hard at first you'll get used to sleep earlier.</label>
+      </div>
+
+      <div class="item-row">
+        <p><strong>Message 3 (Leo):</strong> <em>"Can I install this free study app on the school tablet?"</em></p>
+        <label class="inline"><input type="radio" name="r2q3" value="A" /> A) Thanks for asking! You don't have to install unknown apps without checking if they're reliable first, as they might affect your privacy.</label><br/>
+        <label class="inline"><input type="radio" name="r2q3" value="B" /> B) Thanks for asking! You mustn't install unknown apps without checking if they're reliable first, as they might compromise your privacy.</label><br/>
+        <label class="inline"><input type="radio" name="r2q3" value="C" /> C) Thanks for asking! You mustn't to install unknown apps without checking if they're reliable first, because privacy is very important.</label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkRoom2()">Check Room 2 &amp; unlock digit</button>
+        <button class="btn btn-secondary" onclick="toggleHint('hint2')">Need a hint?</button>
+      </div>
+      <div id="hint2" class="hint-box hidden">
+        <strong>DUA Hint:</strong> Check the grammar carefully: <em>by tomorrow morning</em> → future perfect (<em>will have + past participle</em>); <em>although + subject + verb</em> (not <em>despite</em>); <em>mustn't</em> (prohibition) vs <em>don't have to</em> (no obligation), and modal + bare infinitive (no <em>to</em>).
+      </div>
+      <div id="fb2"></div>
+    </section>
+
+    <!-- ROOM 3 -->
+    <section id="r3" class="card hidden">
+      <div class="criterion-badge">Evaluated: CE4 · Criterion 4.1 — Written mediation: explain complex or technical ideas in simple, clear English</div>
+      <h2>Room 3 · Translate the jargon</h2>
+      <p class="small">All options sound realistic. Choose the paraphrase that keeps the <strong>exact meaning</strong> of the original note in simpler English.</p>
+
+      <div class="item-row">
+        <p><strong>1. Original note:</strong> <em>"We need to repurpose outdated hardware instead of creating more e-waste."</em></p>
+        <select id="r3q1">
+          <option value="">-- Choose the most accurate explanation --</option>
+          <option value="A">A) We should find a new use for old devices instead of throwing them away as electronic rubbish.</option>
+          <option value="B">B) We should break down old devices into raw materials to build new electronic rubbish.</option>
+          <option value="C">C) We should buy brand-new hardware every year so our devices are never outdated.</option>
+        </select>
+      </div>
+
+      <div class="item-row">
+        <p><strong>2. Original note:</strong> <em>"Always verify misleading headlines before you let them go viral."</em></p>
+        <select id="r3q2">
+          <option value="">-- Choose the most accurate explanation --</option>
+          <option value="A">A) Rewrite news titles using simpler words so more people share them online.</option>
+          <option value="B">B) Check whether confusing or false news titles are true before sharing them widely online.</option>
+          <option value="C">C) Report every popular headline on social media immediately without reading the article.</option>
+        </select>
+      </div>
+
+      <div class="item-row">
+        <p><strong>3. Original note:</strong> <em>"This time next week, our team will be carrying out research to evaluate the app's drawbacks."</em></p>
+        <select id="r3q3">
+          <option value="">-- Choose the most accurate explanation --</option>
+          <option value="A">A) Next week at this exact moment, we will be doing a study to check the app's disadvantages.</option>
+          <option value="B">B) By next week, our team will have finished a study about the app's main advantages.</option>
+          <option value="C">C) Next week at this exact moment, we will be updating the app to fix its drawbacks.</option>
+        </select>
+      </div>
+
+      <div class="item-row">
+        <p><strong>4. Short mediation (1–2 sentences in simple English):</strong> Explain to a classmate the difference between <strong>upgrade</strong> and <strong>repair</strong>, and why repairing a device can sometimes be better.</p>
+        <textarea id="r3open" class="short-textarea" placeholder="Write 1–2 simple sentences using both words (upgrade and repair)..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkRoom3()">Check Room 3 &amp; unlock digit</button>
+        <button class="btn btn-secondary" onclick="toggleHint('hint3')">Need a hint?</button>
+      </div>
+      <div id="hint3" class="hint-box hidden">
+        <strong>DUA Hint:</strong> Look at exact vocabulary contrasts: <em>repurpose</em> = give a new function (not <em>recycle</em>); <em>drawbacks</em> = disadvantages; <em>will be carrying out</em> = action in progress at a future time.
+      </div>
+      <div id="fb3"></div>
+    </section>
+
+    <!-- ROOM 4 -->
+    <section id="r4" class="card hidden">
+      <div class="criterion-badge">Evaluated: CE2 · Criteria 2.2 &amp; 2.3 — Write clear practical advice (~80 words) using modal verbs &amp; apply self-editing strategies</div>
+      <h2>Room 4 · Digital detox advice (~80 words)</h2>
+      <p class="small">
+        Write a short blog comment of about <strong>80 words</strong> (target: 70–95 words) giving practical advice to teenagers on how to disconnect from technology and avoid digital <strong>withdrawal</strong>.
+      </p>
+
+      <div class="grid-2">
+        <div class="post-box">
+          <h4>What to include</h4>
+          <p class="small" style="margin:0;">
+            • Use the mandatory word <strong>withdrawal</strong> naturally.<br/>
+            • Give <strong>2–3 realistic tips</strong> to disconnect (e.g. before bed or while studying).<br/>
+            • Use at least <strong>two modal verbs</strong> (<em>should, mustn't, don't have to, might</em>).<br/>
+            • Keep a supportive, realistic tone for teenagers.
+          </p>
+        </div>
+        <div class="post-box">
+          <h4>Useful phrases</h4>
+          <p class="small" style="margin:0;">
+            • <em>To avoid digital withdrawal, you should…</em><br/>
+            • <em>You don't have to delete everything; instead,…</em><br/>
+            • <em>You mustn't check notifications right before sleep.</em><br/>
+            • <em>If you replace scrolling with…, you might feel…</em>
+          </p>
+        </div>
+      </div>
+
+      <label for="r4text"><strong>Your advice comment (~80 words):</strong></label>
+      <textarea id="r4text" oninput="updateWordCount()" placeholder="Write your 80-word advice comment here (remember to use the word 'withdrawal')..."></textarea>
+      <div class="small" id="wordCountHud">Word count: <strong>0</strong> words (target: ~80 words / 70–95)</div>
+
+      <div class="checklist" style="margin-top:14px;">
+        <strong>Self-editing checklist (Criterion 2.3):</strong>
+        <label><input type="checkbox" id="chk1" /> My comment is around 80 words (between 70 and 95 words).</label>
+        <label><input type="checkbox" id="chk2" /> I have used the word <strong>withdrawal</strong> correctly.</label>
+        <label><input type="checkbox" id="chk3" /> I have used at least two modal verbs (<em>should, mustn't, don't have to, might</em>).</label>
+      </div>
+
+      <label for="r4edit" style="display:block; margin-top:10px;"><strong>One improvement I made while revising my draft:</strong></label>
+      <input type="text" id="r4edit" placeholder="Example: I checked my modal verbs and avoided 'mustn't to'..." />
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkRoom4()">Validate advice &amp; unlock digit</button>
+        <button class="btn btn-secondary" onclick="toggleHint('hint4')">Need a hint?</button>
+      </div>
+      <div id="hint4" class="hint-box hidden">
+        <strong>DUA Hint:</strong> <em>Withdrawal</em> means the uncomfortable feeling of anxiety or restlessness when you stop using your phone or social media. Remember: after modal verbs (<em>should, mustn't, might</em>) use the base form without <em>to</em>.
+      </div>
+      <div id="fb4"></div>
+    </section>
+
+    <!-- ROOM 5 -->
+    <section id="r5" class="card hidden">
+      <div class="criterion-badge">Evaluated: CE4 · Criterion 4.1 — Written mediation: select and recommend the best option based on someone else's needs</div>
+      <h2>Room 5 · Social media advisor (mediation)</h2>
+      <p class="small">Read your friend's email carefully. Then compare the 4 real social media apps below, select the <strong>best match</strong>, and write a short reply explaining why it fits his needs.</p>
+
+      <div class="email-box">
+        <div class="email-meta">
+          <strong>From:</strong> A close friend<br/>
+          <strong>Subject:</strong> Looking for a better social media app
+        </div>
+        <p style="margin:0;">
+          Hi!<br/>
+          I want to change the social media apps I use. Lately, I've been spending way too much time scrolling at night and I feel exhausted in the morning. I'm looking for <strong>just one platform</strong> that helps me:
+          (1) <strong>practise my English by reading real discussions or posts</strong>,
+          (2) <strong>focus on topics I'm genuinely interested in</strong> (science, tech and books), and
+          (3) <strong>avoid endless addictive short videos</strong>. Which one do you think I should try? Thanks!
+        </p>
+      </div>
+
+      <h3>Click to choose the best app for your friend</h3>
+      <div class="app-grid">
+        <div class="app-card" id="card-reddit" onclick="selectApp('Reddit')">
+          <div class="app-header">
+            <div class="app-logo" style="background:#FF4500;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="13" r="7" fill="#fff"/>
+                <circle cx="9.5" cy="13" r="1.2" fill="#FF4500"/>
+                <circle cx="14.5" cy="13" r="1.2" fill="#FF4500"/>
+                <path d="M9.5 16c1 .8 4 .8 5 0" stroke="#FF4500" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M12 6l2-2 2.5.6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            Reddit
+          </div>
+          <p class="pros-cons" style="padding-left:0;">You join communities about specific subjects. People post texts, links, images or videos and discuss them in comment threads.</p>
+        </div>
+
+        <div class="app-card" id="card-tiktok" onclick="selectApp('TikTok')">
+          <div class="app-header">
+            <div class="app-logo" style="background:#111111;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M14 4v9.5a3.5 3.5 0 1 1-3-3.45" stroke="#25F4EE" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M14 4c.6 2.5 2.4 4.2 5 4.5" stroke="#FE2C55" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            TikTok
+          </div>
+          <p class="pros-cons" style="padding-left:0;">A personalised feed of short videos that play one after another. You can follow creators and leave comments.</p>
+        </div>
+
+        <div class="app-card" id="card-pinterest" onclick="selectApp('Pinterest')">
+          <div class="app-header">
+            <div class="app-logo" style="background:#E60023;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" fill="#fff"/>
+                <text x="12" y="16.5" text-anchor="middle" font-size="13" font-weight="800" fill="#E60023" font-family="Georgia, serif">P</text>
+              </svg>
+            </div>
+            Pinterest
+          </div>
+          <p class="pros-cons" style="padding-left:0;">You save ideas on themed boards. Most posts are images or videos with little text.</p>
+        </div>
+
+        <div class="app-card" id="card-bereal" onclick="selectApp('BeReal')">
+          <div class="app-header">
+            <div class="app-logo" style="background:#1f1f1f;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="6" width="16" height="12" rx="3" stroke="#fff" stroke-width="2"/>
+                <circle cx="12" cy="12" r="2.5" fill="#fff"/>
+              </svg>
+            </div>
+            BeReal
+          </div>
+          <p class="pros-cons" style="padding-left:0;">Once a day, you are invited to take a photo and share it with your friends.</p>
+        </div>
+      </div>
+
+      <div class="small" id="selectedAppLabel">Selected app: <strong>None yet</strong></div>
+
+      <label for="r5reply" style="display:block; margin-top:12px;"><strong>Your reply (3–4 sentences):</strong> recommend one app, link it to two of your friend's needs and explain why you rejected another option.</label>
+      <textarea id="r5reply" class="short-textarea" placeholder="Hi! Based on what you told me, I think you should try... because..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkRoom5()">Submit recommendation &amp; unlock digit</button>
+        <button class="btn btn-secondary" onclick="toggleHint('hint5')">Need a hint?</button>
+      </div>
+      <div id="hint5" class="hint-box hidden">
+        <strong>DUA Hint:</strong> Match all three of your friend's needs: reading real discussions in English + specific topics (science, tech, books) + avoiding addictive short videos. Which app offers topic-based text communities?
+      </div>
+      <div id="fb5"></div>
+    </section>
+
+    <!-- FINAL -->
+    <section id="final" class="card hidden">
+      <div class="criterion-badge">Evaluated: CE2 · Criterion 2.3 — Self-assessment &amp; digital submission</div>
+      <h2>Final Lock &amp; Classroom Evidence</h2>
+      <p>Enter the 5-digit code collected from Rooms 1–5:</p>
+
+      <div class="btn-row" style="align-items:center;">
+        <input type="text" id="finalCodeInput" maxlength="5" placeholder="e.g. 12345" style="max-width:170px; margin-top:0; text-align:center; font-weight:700; letter-spacing:0.15em;" />
+        <button class="btn btn-primary" onclick="unlockArchive()">Unlock archive</button>
+      </div>
+      <div id="fbFinal"></div>
+
+      <div class="post-box" style="margin-top:18px;">
+        <h4>Stuck? Send what you have</h4>
+        <p class="small">If you cannot finish, send your progress so your teacher can help you. You can still keep working and send again later.</p>
+        <div class="btn-row" style="margin-top:6px;">
+          <label for="listNoPartial">Class list number:</label>
+          <input type="text" id="listNoPartial" inputmode="numeric" maxlength="3" style="max-width:90px; margin-top:0;" />
+          <button class="btn btn-secondary" id="partialBtn" onclick="sendPartial()">Send what I have</button>
+        </div>
+        <div class="small" id="partialStatus" role="status"></div>
+      </div>
+
+      <div id="reportArea" class="hidden" style="margin-top:20px;">
+        <h3>Mission complete! Quick self-assessment</h3>
+        <div class="grid-2">
+          <div>
+            <label>Easiest room:</label>
+            <select id="saEasiest" onchange="buildReport()">
+              <option value="Room 1 (Fact-check / CE1)">Room 1 (Fact-check / CE1)</option>
+              <option value="Room 2 (Tech support / CE3)">Room 2 (Tech support / CE3)</option>
+              <option value="Room 3 (Mediation / CE4)">Room 3 (Mediation / CE4)</option>
+              <option value="Room 4 (Digital detox / CE2)">Room 4 (Digital detox / CE2)</option>
+              <option value="Room 5 (Social advisor / CE4)">Room 5 (Social advisor / CE4)</option>
+            </select>
+          </div>
+          <div>
+            <label>Content to revise next:</label>
+            <select id="saRevise" onchange="buildReport()">
+              <option value="Past tenses (U1)">Past tenses (U1)</option>
+              <option value="Future tenses (U2)">Future tenses (U2)</option>
+              <option value="Modal verbs (U3)">Modal verbs (U3)</option>
+              <option value="Contrast linkers">Contrast linkers</option>
+              <option value="Vocabulary & word formation">Vocabulary &amp; word formation</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px; max-width:240px;">
+          <label>Confidence level (1–5):</label>
+          <select id="saConf" onchange="buildReport()">
+            <option value="1">1 — Need a lot of help</option>
+            <option value="2">2 — Still unsure</option>
+            <option value="3" selected>3 — Getting there</option>
+            <option value="4">4 — Confident</option>
+            <option value="5">5 — Very confident</option>
+          </select>
+        </div>
+
+        <h3 style="margin-top:18px;">Your mission log (check it, then submit)</h3>
+        <pre class="report" id="reportPreview"></pre>
+        <div id="answersBox" class="hint-box hidden">
+          <strong>Answers (compare with yours and see where you can improve)</strong><br/>
+          <strong>Room 1:</strong> 1 Fact · 2 Fake · 3 Fact · 4 Fake · <em>exhausted</em> · <em>prove</em> · <em>binge-watch</em>.<br/>
+          <strong>Room 2:</strong> 1 B (future perfect: <em>will have checked</em>) · 2 A (<em>although</em> + clause) · 3 B (<em>mustn't</em> = prohibition; <em>don't have to</em> = no obligation).<br/>
+          <strong>Room 3:</strong> 1 A · 2 B · 3 A. Your sentence should use <em>upgrade</em> (improve or replace a part) and <em>repair</em> (fix what is broken).<br/>
+          <strong>Room 4:</strong> check 70–95 words, <em>withdrawal</em>, two modals + base form (no <em>to</em>).<br/>
+          <strong>Room 5:</strong> Reddit: text communities on science, tech and books, and no endless short videos.
+        </div>
+        <div class="btn-row">
+          <label for="listNo">Your class list number:</label>
+          <input type="text" id="listNo" inputmode="numeric" maxlength="3" style="max-width:90px; margin-top:0;" />
+          <button class="btn btn-primary" id="sendBtn" onclick="sendReport()">Submit to teacher</button>
+          <button class="btn btn-secondary" onclick="showAnswers()">Show / hide answers</button>
+          <button class="btn btn-secondary hidden" id="copyBtn" onclick="copyReport()">Copy (only if sending fails)</button>
+          <span class="small" id="copyStatus"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      digits: ['_', '_', '_', '_', '_'],
+      done: { r1: false, r2: false, r3: false, r4: false, r5: false },
+      scores: { r1: 0, r2: 0, r3: 0 },
+      selectedApp: '',
+      hintsUsed: 0,
+      hintsSeen: [],
+      exits: 0,
+      startTime: null,
+      endTime: null
+    };
+
+    const STORE = 'atalayish-casa';
+    const LIMIT = 50 * 60;
+    const FIELDS = ['r1q1','r1q2','r1q3','r1q4','r1v1','r1v2','r1v3','r3q1','r3q2','r3q3','r3open',
+      'r4text','chk1','chk2','chk3','r4edit','r5reply','finalCodeInput','saEasiest','saRevise','saConf','listNo','listNoPartial'];
+    let timerInterval = null;
+    let resetting = false;
+
+    function showTab(id) {
+      if (id !== 'intro') startTimer();
+      ['intro', 'r1', 'r2', 'r3', 'r4', 'r5', 'final'].forEach(sec => {
+        document.getElementById(sec).classList.toggle('hidden', sec !== id);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const map = { intro: 0, r1: 1, r2: 2, r3: 3, r4: 4, r5: 5, final: 6 };
+      const activeTab = document.querySelectorAll('.tab-btn')[map[id]];
+      activeTab.classList.add('active');
+      activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      window.scrollTo(0, 0);
+      if (id === 'final' && !document.getElementById('reportArea').classList.contains('hidden')) {
+        buildReport();
+      }
+    }
+
+    function startMission() {
+      showTab('r1');
+    }
+
+    function elapsed() {
+      if (!state.startTime) return 0;
+      return Math.floor(((state.endTime || Date.now()) - state.startTime) / 1000);
+    }
+
+    function tick() {
+      const t = elapsed();
+      const hud = document.getElementById('timerHud');
+      hud.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (!state.startTime) state.startTime = Date.now();
+      if (!timerInterval && !state.endTime) timerInterval = setInterval(tick, 1000);
+      tick();
+    }
+
+    function save() {
+      if (resetting) return;
+      const fields = {};
+      FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        fields[id] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      const radios = [...document.querySelectorAll('input[type="radio"]:checked')].map(r => [r.name, r.value]);
+      try { localStorage.setItem(STORE, JSON.stringify({ state, fields, radios })); } catch (e) {}
+    }
+
+    function restore() {
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+      if (!data) return;
+      Object.assign(state, data.state);
+      FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el.type === 'checkbox') el.checked = data.fields[id];
+        else el.value = data.fields[id] ?? '';
+      });
+      data.radios.forEach(([name, value]) => {
+        document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true;
+      });
+      Object.keys(state.done).forEach(k => {
+        document.getElementById(`tab-${k}`).classList.toggle('done', state.done[k]);
+      });
+      if (state.selectedApp) selectApp(state.selectedApp);
+      updateHud();
+      updateWordCount();
+      if (state.startTime) startTimer();
+      if (state.endTime) {
+        if (state.submitted) markSent();
+        document.getElementById('reportArea').classList.remove('hidden');
+        buildReport();
+      }
+    }
+
+    function resetMission() {
+      resetting = true;
+      if (!confirm('Delete all your answers and start again?')) { resetting = false; return; }
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      location.reload();
+    }
+
+    function updateHud() {
+      document.getElementById('codeHud').textContent = `Code: ${state.digits.join(' - ')}`;
+      const completed = Object.values(state.done).filter(Boolean).length;
+      document.getElementById('progressBar').style.width = `${(completed / 5) * 100}%`;
+    }
+
+    function toggleHint(id) {
+      const el = document.getElementById(id);
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (!state.hintsSeen.includes(id)) {
+          state.hintsSeen.push(id);
+          state.hintsUsed++;
+        }
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function setFb(id, ok, msg) {
+      const el = document.getElementById(id);
+      el.className = `feedback ${ok ? 'ok' : 'err'}`;
+      el.textContent = msg;
+    }
+
+    function checkRoom1() {
+      let score = 0;
+      if (document.getElementById('r1q1').value === 'fact') score++;
+      if (document.getElementById('r1q2').value === 'fake') score++;
+      if (document.getElementById('r1q3').value === 'fact') score++;
+      if (document.getElementById('r1q4').value === 'fake') score++;
+      const v1 = document.getElementById('r1v1').value.trim().toLowerCase();
+      const v2 = document.getElementById('r1v2').value.trim().toLowerCase();
+      const v3 = document.getElementById('r1v3').value.trim().toLowerCase();
+      if (v1 === 'exhausted') score++;
+      if (v2 === 'prove') score++;
+      if (v3 === 'binge-watch' || v3 === 'binge watch') score++;
+
+      state.scores.r1 = score;
+      if (score >= 6) {
+        state.digits[0] = '4';
+        state.done.r1 = true;
+        document.getElementById('tab-r1').classList.add('done');
+        updateHud();
+        setFb('fb1', true, `Great work! (${score}/7). Room 1 unlocked — Digit 1 is 4.`);
+      } else {
+        setFb('fb1', false, `You got ${score}/7. Check your answers and try again (use the hint if needed).`);
+      }
+    }
+
+    function checkRoom2() {
+      const q1 = document.querySelector('input[name="r2q1"]:checked')?.value;
+      const q2 = document.querySelector('input[name="r2q2"]:checked')?.value;
+      const q3 = document.querySelector('input[name="r2q3"]:checked')?.value;
+      let score = 0;
+      if (q1 === 'B') score++;
+      if (q2 === 'A') score++;
+      if (q3 === 'B') score++;
+      state.scores.r2 = score;
+      if (score === 3) {
+        state.digits[1] = '7';
+        state.done.r2 = true;
+        document.getElementById('tab-r2').classList.add('done');
+        updateHud();
+        setFb('fb2', true, `Spot on! (3/3). Accurate grammar & respectful tone. Digit 2 is 7.`);
+      } else {
+        setFb('fb2', false, `You got ${score}/3. Look closely at verb tenses, modal verbs and contrast linkers.`);
+      }
+    }
+
+    function checkRoom3() {
+      let score = 0;
+      if (document.getElementById('r3q1').value === 'A') score++;
+      if (document.getElementById('r3q2').value === 'B') score++;
+      if (document.getElementById('r3q3').value === 'A') score++;
+      const openText = document.getElementById('r3open').value.trim();
+      const lowerOpen = openText.toLowerCase();
+      state.scores.r3 = score;
+      if (score === 3 && openText.length >= 25 && lowerOpen.includes('upgrade') && lowerOpen.includes('repair')) {
+        state.digits[2] = '2';
+        state.done.r3 = true;
+        document.getElementById('tab-r3').classList.add('done');
+        updateHud();
+        setFb('fb3', true, `Well mediated! (3/3 + explanation). Room 3 unlocked — Digit 3 is 2.`);
+      } else {
+        setFb('fb3', false, `Score: ${score}/3. Check all 3 choices and make sure your explanation uses both "upgrade" and "repair".`);
+      }
+    }
+
+    function countWords(str) {
+      const clean = str.trim();
+      return clean ? clean.split(/\s+/).length : 0;
+    }
+
+    function updateWordCount() {
+      const n = countWords(document.getElementById('r4text').value);
+      const hud = document.getElementById('wordCountHud');
+      hud.innerHTML = `Word count: <strong>${n}</strong> words (target: ~80 words / 70–95)`;
+    }
+
+    function checkRoom4() {
+      const text = document.getElementById('r4text').value.trim();
+      const words = countWords(text);
+      const hasWithdrawal = text.toLowerCase().includes('withdrawal');
+      const allChecked = ['chk1', 'chk2', 'chk3'].every(id => document.getElementById(id).checked);
+      const editNote = document.getElementById('r4edit').value.trim();
+
+      const normal = text.toLowerCase().replace(/’/g, "'");
+      const modals = (normal.match(/\b(should|must(n't)?|might|may|can|could|don't have to|doesn't have to)\b/g) || []).length;
+
+      const missing = [];
+      if (words < 70 || words > 95) missing.push(`length: 70–95 words (you have ${words})`);
+      if (!hasWithdrawal) missing.push('the word "withdrawal"');
+      if (modals < 2) missing.push(`two modal verbs (found ${modals})`);
+      if (!allChecked) missing.push('all 3 checklist boxes');
+      if (editNote.length < 5) missing.push('one self-edit improvement');
+
+      if (missing.length === 0) {
+        state.digits[3] = '9';
+        state.done.r4 = true;
+        document.getElementById('tab-r4').classList.add('done');
+        updateHud();
+        setFb('fb4', true, `Advice validated (${words} words). Digit 4 is 9! Go to Room 5.`);
+      } else {
+        setFb('fb4', false, `Almost there! Please check: ${missing.join(', ')}.`);
+      }
+    }
+
+    function selectApp(name) {
+      state.selectedApp = name;
+      ['reddit', 'tiktok', 'pinterest', 'bereal'].forEach(k => {
+        document.getElementById(`card-${k}`).classList.toggle('selected', k === name.toLowerCase());
+      });
+      document.getElementById('selectedAppLabel').innerHTML = `Selected app: <strong>${name}</strong>`;
+    }
+
+    function checkRoom5() {
+      const reply = document.getElementById('r5reply').value.trim();
+      if (!state.selectedApp) {
+        setFb('fb5', false, 'Please click on one of the 4 social media cards first.');
+        return;
+      }
+      if (state.selectedApp !== 'Reddit') {
+        setFb('fb5', false, `${state.selectedApp} doesn't match all of your friend's needs (reading real English discussions on science/tech/books without addictive short videos). Compare the app descriptions again!`);
+        return;
+      }
+      if (countWords(reply) < 20) {
+        setFb('fb5', false, 'Great choice! Now write a short reply (at least 20 words) explaining to your friend why it fits his needs.');
+        return;
+      }
+      state.digits[4] = '5';
+      state.done.r5 = true;
+      document.getElementById('tab-r5').classList.add('done');
+      updateHud();
+      setFb('fb5', true, 'Recommendation sent! Room 5 unlocked — Digit 5 is 5. Go to Unlock & Classroom.');
+    }
+
+    function unlockArchive() {
+      const pending = Object.keys(state.done).filter(k => !state.done[k]);
+      if (pending.length) {
+        const rooms = pending.map(k => k.replace('r', 'Room ')).join(', ');
+        setFb('fbFinal', false, `Complete these rooms first: ${rooms}.`);
+        return;
+      }
+      const code = document.getElementById('finalCodeInput').value.trim();
+      if (code === '47295') {
+        state.endTime = state.endTime || Date.now();
+        clearInterval(timerInterval);
+        tick();
+        setFb('fbFinal', true, 'Archive unlocked! Complete the quick self-assessment below and submit your log.');
+        document.getElementById('reportArea').classList.remove('hidden');
+        buildReport();
+      } else {
+        setFb('fbFinal', false, 'Incorrect code. Check the 5 digits unlocked in Rooms 1–5.');
+      }
+    }
+
+    function buildReport() {
+      const m = String(Math.floor(elapsed() / 60)).padStart(2, '0');
+      const s = String(elapsed() % 60).padStart(2, '0');
+      const adviceText = document.getElementById('r4text').value.trim();
+      const wc = countWords(adviceText);
+      const mediationText = document.getElementById('r3open').value.trim();
+      const editNote = document.getElementById('r4edit').value.trim();
+      const r5Reply = document.getElementById('r5reply').value.trim();
+      const easiest = document.getElementById('saEasiest').value;
+      const revise = document.getElementById('saRevise').value;
+      const conf = document.getElementById('saConf').value;
+
+      const report = [
+        'ATALAYISH — PRACTICE AT HOME (Units 1–3)',
+        `Code unlocked: 4-7-2-9-5 | Time spent: ${m}:${s}`,
+        `DUA hints used: ${state.hintsUsed}`,
+        `Room 1 (Fact-check / CE1 1.1 & 1.2): ${state.scores.r1}/7`,
+        `Room 2 (Tech support / CE3 3.1): ${state.scores.r2}/3`,
+        `Room 3 (Mediation / CE4 4.1): ${state.scores.r3}/3`,
+        '',
+        '--- ROOM 3: MEDIATION NOTE (CE4 4.1) ---',
+        mediationText || '(empty)',
+        '',
+        '--- ROOM 4: DIGITAL DETOX ADVICE (~80 WORDS / CE2 2.2 & 2.3) ---',
+        adviceText || '(empty)',
+        `Word count: ${wc} words`,
+        `Self-edit improvement: ${editNote || '(none)'}`,
+        '',
+        '--- ROOM 5: SOCIAL MEDIA ADVISOR (CE4 4.1) ---',
+        `Recommended app: ${state.selectedApp || '(none)'}`,
+        r5Reply || '(empty)',
+        '',
+        '--- SELF-ASSESSMENT ---',
+        `Easiest room: ${easiest}`,
+        `Content to revise: ${revise}`,
+        `Confidence level: ${conf}/5`
+      ].join('\n');
+
+      document.getElementById('reportPreview').textContent = report;
+    }
+
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwzuOFvJlbaaTXtViOeAEcic-xc5zDL__EK7eEGv8FWKceX-aFAEczDHPNEWvM79YpexA/exec';
+
+    function markSent() {
+      document.getElementById('sendBtn').disabled = true;
+      document.getElementById('copyStatus').textContent = 'Sent! Your teacher has received your mission log.';
+    }
+
+    function mistakes() {
+      const val = id => document.getElementById(id).value.trim().toLowerCase();
+      const out = [];
+      const sel = { r1q1: 'fact', r1q2: 'fake', r1q3: 'fact', r1q4: 'fake', r3q1: 'A', r3q2: 'B', r3q3: 'A' };
+      Object.keys(sel).forEach(id => {
+        const v = document.getElementById(id).value;
+        if (v !== sel[id]) out.push(`${id.toUpperCase()}: chose ${v || 'nothing'}`);
+      });
+      const voc = { r1v1: ['exhausted'], r1v2: ['prove'], r1v3: ['binge-watch', 'binge watch'] };
+      Object.keys(voc).forEach(id => {
+        if (!voc[id].includes(val(id))) out.push(`${id.toUpperCase()}: wrote "${val(id)}"`);
+      });
+      const ok = { r2q1: 'B', r2q2: 'A', r2q3: 'B' };
+      Object.keys(ok).forEach(n => {
+        const c = document.querySelector(`input[name="${n}"]:checked`);
+        if (!c || c.value !== ok[n]) out.push(`${n.toUpperCase()}: chose ${c ? c.value : 'nothing'}`);
+      });
+      return out.join('; ') || 'No mistakes in Rooms 1-3';
+    }
+
+    function showAnswers() {
+      document.getElementById('answersBox').classList.toggle('hidden');
+    }
+
+    function sendReport() {
+      const val = id => document.getElementById(id).value.trim();
+      const status = document.getElementById('copyStatus');
+      const btn = document.getElementById('sendBtn');
+      if (!/^\d{1,3}$/.test(val('listNo'))) {
+        status.textContent = 'Write your class list number first.';
+        return;
+      }
+      btn.disabled = true;
+      status.textContent = 'Sending...';
+      const data = buildData(Number(val('listNo')), false);
+      post(data, btn, status, true);
+    }
+
+    function sendPartial() {
+      const num = document.getElementById('listNoPartial').value.trim();
+      const status = document.getElementById('partialStatus');
+      if (!/^\d{1,3}$/.test(num)) {
+        status.textContent = 'Write your class list number first.';
+        return;
+      }
+      const btn = document.getElementById('partialBtn');
+      btn.disabled = true;
+      status.textContent = 'Sending...';
+      post(buildData(Number(num), true), btn, status, false);
+    }
+
+    function buildData(listNo, partial) {
+      const val = id => document.getElementById(id).value.trim();
+      const sec = elapsed();
+      const passed = Object.keys(state.done).filter(k => state.done[k]).map(k => k.replace('r', 'Room ')).join(', ') || 'none';
+      return {
+        listNo: listNo, time: `${Math.floor(sec / 60)} min ${sec % 60} s`,
+        hints: state.hintsUsed,
+        details: (partial ? `PARTIAL - rooms passed: ${passed}. ` : '') + mistakes(),
+        r1: state.scores.r1, r2: state.scores.r2, r3: state.scores.r3,
+        mediation: val('r3open'), advice: val('r4text'), edit: val('r4edit'),
+        app: state.selectedApp, reply: val('r5reply'),
+        easiest: val('saEasiest'), revise: val('saRevise'), confidence: Number(val('saConf'))
+      };
+    }
+
+    function post(data, btn, status, final) {
+      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+        .then(r => r.text())
+        .then(t => {
+          if (t !== 'OK') throw new Error(t);
+          if (final) {
+            state.submitted = true;
+            markSent();
+            save();
+          } else {
+            btn.disabled = false;
+            status.textContent = 'Sent! Your teacher has your progress. You can keep working.';
+          }
+        })
+        .catch(() => {
+          btn.disabled = false;
+          status.textContent = 'Not sent. Try again, or tell your teacher.';
+          if (final) document.getElementById('copyBtn').classList.remove('hidden');
+        });
+    }
+
+    function copyReport() {
+      const text = document.getElementById('reportPreview').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById('copyStatus').textContent = 'Copied! Give it to your teacher.';
+      }).catch(() => {
+        document.getElementById('copyStatus').textContent = 'Please select and copy the text box manually.';
+      });
+    }
+
+    let away = false;
+
+    function leave() {
+      if (state.startTime && !state.endTime && !resetting) away = true;
+    }
+
+    function comeBack() {
+      if (!away || document.hidden) return;
+      away = false;
+      state.exits++;
+      if (state.exits > 1) wipeAnswers();
+      document.getElementById('exitMsg').textContent = state.exits === 1
+        ? 'This is your only warning. If you leave again, all your answers will be deleted.'
+        : 'All your answers have been deleted. Start again from Room 1. The clock is still running.';
+      document.getElementById('exitWarning').classList.remove('hidden');
+      save();
+    }
+
+    function wipeAnswers() {
+      FIELDS.filter(id => !id.startsWith('sa')).forEach(id => {
+        const el = document.getElementById(id);
+        if (el.type === 'checkbox') el.checked = false;
+        else el.value = '';
+      });
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      document.querySelectorAll('.feedback').forEach(f => { f.className = ''; f.textContent = ''; });
+      document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('done'));
+      document.querySelectorAll('.app-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('selectedAppLabel').innerHTML = 'Selected app: <strong>None yet</strong>';
+      Object.keys(state.done).forEach(k => state.done[k] = false);
+      Object.keys(state.scores).forEach(k => state.scores[k] = 0);
+      state.digits = ['_', '_', '_', '_', '_'];
+      state.selectedApp = '';
+      updateHud();
+      updateWordCount();
+      showTab('r1');
+    }
+
+
+    ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, save));
+    document.querySelectorAll('.app-card').forEach(c => {
+      c.tabIndex = 0;
+      c.setAttribute('role', 'button');
+      c.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          c.click();
+        }
+      });
+    });
+    ['fb1','fb2','fb3','fb4','fb5','fbFinal'].forEach(id =>
+      document.getElementById(id).setAttribute('aria-live', 'polite'));
+
+    restore();
+  </script>
+</body>
+</html>
